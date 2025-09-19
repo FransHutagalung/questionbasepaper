@@ -1,0 +1,515 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Question Generator - Research Edition</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body>
+    <div class="container">
+        <!-- Sidebar -->
+        <div class="sidebar">
+            <div class="sidebar-header">
+                <h1><i class="fas fa-brain"></i> DoJurnal</h1>
+                <p>Generator Soal Berbasis AI dari Paper Riset</p>
+            </div>
+            
+            <div class="sidebar-section">
+                <h3><i class="fas fa-key"></i> Konfigurasi</h3>
+        
+                <div class="form-group">
+                    <label>
+                        <input type="checkbox" id="detailed-analysis" checked>
+                         Aktifkan Analisa Detail
+                    </label>
+                </div>
+                
+                <div class="form-group">
+                    <label>
+                        <input type="checkbox" id="show-formulas">
+                        Tampilkan Rumus Matematika
+                    </label>
+                </div>
+            </div>
+            
+            <div class="sidebar-section">
+                <h3><i class="fas fa-chart-line"></i>Statistik Sesi</h3>
+                <div class="stats-card">
+                    <div class="stat-item">
+                        <span class="stat-label">Soal Dibuat</span>
+                        <span class="stat-value" id="stat-questions">0</span>
+                    </div>
+                    <div class="stat-item">
+                        <span class="stat-label">Rata Rata Kualitas Soal</span>
+                        <span class="stat-value" id="stat-quality">0.000</span>
+                    </div>
+                    <div class="stat-item">
+                        <span class="stat-label">Performa Sistem</span>
+                        <span class="stat-value" id="stat-performance">0.0%</span>
+                    </div>
+                    <div class="stat-item">
+                        <span class="stat-label">Indeks Keandalan</span>
+                        <span class="stat-value" id="stat-reliability">0.000</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Main Content -->
+        <div class="main-content">
+            <div class="header">
+                <h2><i class="fas fa-book-open"></i>Generate Soal Berbasis LLM dari Paper Riset</h2>
+                <p class="subtitle"><i class="fas fa-flask"></i>Fitur AI untuk menghasilkan soal dari dokumen riset</p>
+            </div>
+            
+            <!-- Tabs -->
+            <div class="tabs">
+                <button class="tab-button active" data-tab="document-processing">
+                    <i class="fas fa-file-upload"></i> Proses Dokumen
+                </button>
+                <button class="tab-button" data-tab="research-analytics">
+                    <i class="fas fa-chart-pie"></i> Analisis Riset
+                </button>
+                <button class="tab-button" data-tab="practice-mode">
+                    <i class="fas fa-chalkboard-teacher"></i> Mode Praktik
+                </button>
+                <button class="tab-button" data-tab="research-formulas">
+                    <i class="fas fa-square-root-alt"></i> Rumus Riset
+                </button>
+            </div>
+            
+            <!-- Tab Content -->
+            <div class="tab-content active" id="document-processing">
+                <div class="grid">
+                    <div class="grid-item">
+                        <div class="card">
+                            <h3><i class="fas fa-file-upload"></i> Upload Dokumen</h3>
+                            <div class="upload-area" id="upload-area">
+                                <i class="fas fa-cloud-upload-alt"></i>
+                                <p>Tarik dan lepaskan dokumen di sini</p>
+                                <small>Mendukung PDF, DOCX, and TXT (max 10MB)</small>
+                                <input type="file" id="document-file" accept=".pdf,.docx,.txt" hidden>
+                            </div>
+                            <div id="file-info" class="hidden">
+                                <div class="file-details">
+                                    <h4 id="file-name"></h4>
+                                    <div class="file-stats">
+                                        <span><i class="fas fa-font"></i> <span id="word-count">0</span> words</span>
+                                        <span><i class="fas fa-text-height"></i> <span id="char-count">0</span> characters</span>
+                                    </div>
+                                </div>
+                                <div class="text-preview" id="text-preview"></div>
+                            </div>
+                            <button id="generate-btn" class="primary-btn" disabled>
+                                <i class="fas fa-magic"></i>Gnerasi Soal dan Analisis
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <div class="grid-item">
+                        <div class="card">
+                            <h3><i class="fas fa-question-circle"></i>Generasi Soal</h3>
+                            <div id="questions-container">
+                                <div class="empty-state">
+                                    <i class="fas fa-question"></i>
+                                    <p>Tambahkan Dokumen lalu Generasi , Soal akan tampil disini</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+       
+            <div class="tab-content" id="research-analytics">
+    <div class="card">
+        <h3><i class="fas fa-chart-line"></i> Research Analytics Dashboard</h3>
+        <div id="analytics-empty" class="empty-state">
+            <i class="fas fa-chart-line"></i>
+            <p>Process a document first to see research analytics</p>
+        </div>
+        
+        <div id="analytics-content" class="hidden">
+            <!-- Performance Overview Section -->
+            <div class="analytics-section">
+                <div class="section-header">
+                    <i class="fas fa-tachometer-alt"></i>
+                    <h4>Performance Overview</h4>
+                </div>
+                
+                <div class="overview-grid">
+                    <div class="overview-card">
+                        <div class="overview-label">Overall Quality</div>
+                        <div class="overview-value" id="overview-quality">0.000</div>
+                        <div class="overview-sublabel" id="overview-quality-std">±0.000</div>
+                    </div>
+                    <div class="overview-card">
+                        <div class="overview-label">System Performance</div>
+                        <div class="overview-value" id="overview-performance">0.0%</div>
+                    </div>
+                    <div class="overview-card">
+                        <div class="overview-label">Reliability Index</div>
+                        <div class="overview-value" id="overview-reliability">0.000</div>
+                    </div>
+                    <div class="overview-card">
+                        <div class="overview-label">Semantic Similarity</div>
+                        <div class="overview-value" id="overview-similarity">0.000</div>
+                        <div class="overview-sublabel" id="overview-similarity-std">±0.000</div>
+                    </div>
+                    <div class="overview-card">
+                        <div class="overview-label">Content Coverage</div>
+                        <div class="overview-value" id="overview-coverage">0.000</div>
+                        <div class="overview-sublabel" id="overview-coverage-std">±0.000</div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Visual Analysis Section -->
+            <div class="analytics-section">
+                <div class="section-header">
+                    <i class="fas fa-chart-bar"></i>
+                    <h4>Visual Analysis</h4>
+                </div>
+                
+                <div class="charts-grid">
+                    <div class="chart-container">
+                        <div class="chart-title">System Performance Radar</div>
+                        <div class="chart-plot" id="radar-chart"></div>
+                        <div class="chart-description">
+                            <h5>Understanding the Radar Chart:</h5>
+                            <ul>
+                                <li><strong>Semantic Similarity:</strong> How well questions align with document content</li>
+                                <li><strong>Question Complexity:</strong> Cognitive difficulty level of generated questions</li>
+                                <li><strong>Answer Coherence:</strong> Logical consistency of answer options</li>
+                                <li><strong>Content Coverage:</strong> Breadth of topics covered from source material</li>
+                                <li><strong>Readability:</strong> Clarity and accessibility of question text</li>
+                            </ul>
+                        </div>
+                    </div>
+                    
+                    <div class="chart-container">
+                        <div class="chart-title">Quality Trend Analysis</div>
+                        <div class="chart-plot" id="trend-chart"></div>
+                        <div class="chart-description">
+                            <h5>Trend Analysis Insights:</h5>
+                            <ul>
+                                <li><strong>Blue Line:</strong> Individual question quality scores</li>
+                                <li><strong>Red Dashed Line:</strong> 3-question moving average</li>
+                                <li><strong>Trend Direction:</strong> Shows system consistency over question generation</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="full-width-charts">
+                    <div class="full-width-chart">
+                        <div class="chart-title">Quality Metrics Distribution</div>
+                        <div class="chart-plot" id="distribution-chart"></div>
+                        <div class="chart-description">
+                            <h5>Distribution Analysis:</h5>
+                            <p>This histogram shows the distribution of various quality metrics across all generated questions. 
+                            A normal distribution indicates consistent performance, while skewed distributions may reveal 
+                            areas for improvement in the question generation algorithm.</p>
+                        </div>
+                    </div>
+                    
+                    <div class="full-width-chart">
+                        <div class="chart-title">Metric Correlation Matrix</div>
+                        <div class="chart-plot" id="correlation-chart"></div>
+                        <div class="chart-description">
+                            <h5>Correlation Insights:</h5>
+                            <p>This heatmap shows relationships between different quality metrics. Strong positive correlations 
+                            (blue) indicate metrics that improve together, while negative correlations (red) suggest trade-offs. 
+                            Values range from -1 (perfect negative correlation) to +1 (perfect positive correlation).</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Detailed Metrics Table Section -->
+            <div class="analytics-section">
+                <div class="section-header">
+                    <i class="fas fa-table"></i>
+                    <h4>Detailed Metrics</h4>
+                </div>
+                
+                <div class="table-container">
+                    <div class="table-header">
+                        <h4>Question-by-Question Analysis</h4>
+                    </div>
+                    <table id="metrics-table">
+                        <thead>
+                            <tr>
+                                <th>Question</th>
+                                <th>Semantic<br>Similarity</th>
+                                <th>Question<br>Complexity</th>
+                                <th>Answer<br>Coherence</th>
+                                <th>Content<br>Coverage</th>
+                                <th>Readability</th>
+                                <th>Quality<br>Index</th>
+                                <th>Difficulty</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <!-- Filled by JavaScript -->
+                        </tbody>
+                    </table>
+                </div>
+                
+                <div style="margin-top: 20px; padding: 15px; background: #f8f9fa; border-radius: 8px;">
+                    <h5 style="margin-bottom: 10px; color: #495057;">Metric Interpretation Guide:</h5>
+                    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 10px; font-size: 0.9rem;">
+                        <div><span class="performance-indicator performance-excellent">0.8+ Excellent</span></div>
+                        <div><span class="performance-indicator performance-good">0.6-0.7 Good</span></div>
+                        <div><span class="performance-indicator performance-average">0.4-0.5 Average</span></div>
+                        <div><span class="performance-indicator performance-poor">&lt;0.4 Needs Improvement</span></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+       
+            <div class="tab-content" id="practice-mode">
+                <div class="card">
+                    <h3><i class="fas fa-chalkboard-teacher"></i> Practice Mode</h3>
+                    <div id="practice-empty" class="empty-state">
+                        <i class="fas fa-chalkboard-teacher"></i>
+                        <p>Generate questions first to enable practice mode</p>
+                    </div>
+                    
+                    <div id="practice-content" class="hidden">
+                        <div class="progress-container">
+                            <div class="progress-bar" id="practice-progress"></div>
+                        </div>
+                        <div class="question-counter" id="question-counter">Question 1 of 0</div>
+                        
+                        <div class="metric-badges">
+                            <span class="metric-badge"><i class="fas fa-star"></i> Quality: <span id="practice-quality">0.000</span></span>
+                            <span class="metric-badge"><i class="fas fa-cube"></i> Complexity: <span id="practice-complexity">0.000</span></span>
+                            <span class="metric-badge"><i class="fas fa-bolt"></i> Difficulty: <span id="practice-difficulty">Unknown</span></span>
+                        </div>
+                        
+                        <div class="question-container" id="question-container">
+                            <!-- Filled by JS -->
+                        </div>
+                        
+                        <div class="practice-actions">
+                            <button id="submit-answer" class="primary-btn">
+                                <i class="fas fa-paper-plane"></i> Submit Answer
+                            </button>
+                            <button id="reset-practice" class="secondary-btn">
+                                <i class="fas fa-redo"></i> Reset Practice
+                            </button>
+                        </div>
+                        
+                        <div id="results-summary" class="hidden">
+                            <h3><i class="fas fa-clipboard-check"></i> Practice Complete!</h3>
+                            <div class="grid results-grid">
+                                <div class="result-card">
+                                    <div class="result-value" id="result-score">0/0</div>
+                                    <div class="result-label">Score</div>
+                                </div>
+                                <div class="result-card">
+                                    <div class="result-value" id="result-percentage">0.0%</div>
+                                    <div class="result-label">Percentage</div>
+                                </div>
+                                <div class="result-card">
+                                    <div class="result-value" id="result-grade">D</div>
+                                    <div class="result-label">Grade</div>
+                                </div>
+                            </div>
+                            
+                            <div class="result-feedback" id="result-feedback">
+                                <!-- Filled by JS -->
+                            </div>
+                            
+                            <div class="detailed-results">
+                                <h4><i class="fas fa-list"></i> Detailed Results</h4>
+                                <div class="accordion" id="detailed-results-accordion">
+                                    <!-- Filled by JS -->
+                                </div>
+                            </div>
+                            
+                            <button id="practice-again" class="primary-btn">
+                                <i class="fas fa-redo"></i> Practice Again
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="tab-content" id="research-formulas">
+                <div class="card">
+                    <h3><i class="fas fa-square-root-alt"></i> Research Methodologies & Formulas</h3>
+                    
+                    <div id="formulas-content">
+                        <div class="formula-section">
+                            <h4><i class="fas fa-calculator"></i> Mathematical Formulations for Research Paper</h4>
+                            <div class="formula-card">
+                                <h5>1. Semantic Similarity Score (SS)</h5>
+                                <div class="formula">
+                                    SS(q,d) = cosine_similarity(TF-IDF(q), TF-IDF(d))
+                                </div>
+                                <div class="formula-description">
+                                    <strong>where:</strong>
+                                    <ul>
+                                        <li>SS(q,d) = Semantic similarity between question q and document d</li>
+                                        <li>TF-IDF = Term Frequency-Inverse Document Frequency vectorization</li>
+                                        <li>cosine_similarity = cos(θ) = (A·B)/(||A||×||B||)</li>
+                                    </ul>
+                                    <strong>Range:</strong> [0, 1] where 1 indicates perfect semantic alignment
+                                </div>
+                            </div>
+                            
+                            <div class="formula-card">
+                                <h5>2. Question Complexity Index (QCI)</h5>
+                                <div class="formula">
+                                    QCI = 0.3 × SL + 0.4 × VD + 0.3 × SC
+                                </div>
+                                <div class="formula-description">
+                                    <strong>where:</strong>
+                                    <ul>
+                                        <li>SL = Sentence Length factor = min(word_count/20, 1.0)</li>
+                                        <li>VD = Vocabulary Diversity = unique_words/total_words</li>
+                                        <li>SC = Syntactic Complexity = complex_word_count/total_words</li>
+                                    </ul>
+                                    <strong>Range:</strong> [0, 1] where higher values indicate more complex questions
+                                </div>
+                            </div>
+                            
+                            <div class="formula-card">
+                                <h5>3. Overall Quality Index (QI)</h5>
+                                <div class="formula">
+                                    QI = 0.25×SS + 0.20×QCI + 0.25×ACS + 0.20×CCS + 0.10×RS
+                                </div>
+                                <div class="formula-description">
+                                    <strong>where:</strong>
+                                    <ul>
+                                        <li>SS = Semantic Similarity Score</li>
+                                        <li>QCI = Question Complexity Index</li>
+                                        <li>ACS = Answer Coherence Score</li>
+                                        <li>CCS = Content Coverage Score</li>
+                                        <li>RS = Readability Score</li>
+                                    </ul>
+                                    <strong>Range:</strong> [0, 1] where higher values indicate better overall quality
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="formula-section">
+                            <h4><i class="fas fa-chart-bar"></i> Metric Interpretation</h4>
+                            <div class="table-container">
+                                <table class="metric-table">
+                                    <thead>
+                                        <tr>
+                                            <th>Metric</th>
+                                            <th>Range</th>
+                                            <th>Excellent</th>
+                                            <th>Good</th>
+                                            <th>Average</th>
+                                            <th>Below Average</th>
+                                            <th>Poor</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr>
+                                            <td>Semantic Similarity</td>
+                                            <td>[0,1]</td>
+                                            <td>✓≥0.8</td>
+                                            <td>0.6-0.7</td>
+                                            <td>0.4-0.5</td>
+                                            <td>0.2-0.3</td>
+                                            <td><0.2</td>
+                                        </tr>
+                                        <tr>
+                                            <td>Question Complexity</td>
+                                            <td>[0,1]</td>
+                                            <td>✓≥0.7</td>
+                                            <td>0.6-0.7</td>
+                                            <td>0.4-0.5</td>
+                                            <td>0.2-0.3</td>
+                                            <td><0.2</td>
+                                        </tr>
+                                        <tr>
+                                            <td>Answer Coherence</td>
+                                            <td>[0,1]</td>
+                                            <td>✓≥0.8</td>
+                                            <td>0.6-0.7</td>
+                                            <td>0.4-0.5</td>
+                                            <td>0.2-0.3</td>
+                                            <td><0.2</td>
+                                        </tr>
+                                        <tr>
+                                            <td>Content Coverage</td>
+                                            <td>[0,1]</td>
+                                            <td>✓≥0.8</td>
+                                            <td>0.6-0.7</td>
+                                            <td>0.4-0.5</td>
+                                            <td>0.2-0.3</td>
+                                            <td><0.2</td>
+                                        </tr>
+                                        <tr>
+                                            <td>Quality Index</td>
+                                            <td>[0,1]</td>
+                                            <td>✓≥0.8</td>
+                                            <td>0.6-0.7</td>
+                                            <td>0.4-0.5</td>
+                                            <td>0.2-0.3</td>
+                                            <td><0.2</td>
+                                        </tr>
+                                        <tr>
+                                            <td>System Performance</td>
+                                            <td>[0,100%]</td>
+                                            <td>✓≥90%</td>
+                                            <td>80%-90%</td>
+                                            <td>70%-80%</td>
+                                            <td>60%-70%</td>
+                                            <td><60%</td>
+                                        </tr>
+                                        <tr>
+                                            <td>System Reliability</td>
+                                            <td>[0,1]</td>
+                                            <td>✓≥0.8</td>
+                                            <td>0.6-0.7</td>
+                                            <td>0.4-0.5</td>
+                                            <td>0.2-0.3</td>
+                                            <td><0.2</td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                        
+                       
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Loading Modal -->
+    <div id="loading-modal" class="modal hidden">
+        <div class="modal-content">
+            <div class="loading-spinner"></div>
+            <p id="loading-message">Processing document...</p>
+        </div>
+    </div>
+
+    <!-- Error Modal -->
+    <div id="error-modal" class="modal hidden">
+        <div class="modal-content error">
+            <span class="modal-close">&times;</span>
+            <h3><i class="fas fa-exclamation-triangle"></i> Error</h3>
+            <p id="error-message">An error occurred</p>
+            <button class="primary-btn modal-close-btn">OK</button>
+        </div>
+    </div>
+
+    <script src="https://cdn.plot.ly/plotly-latest.min.js"></script>
+    <script src="/static/js/script.js"></script>
+</body>
+</html>
