@@ -66,11 +66,11 @@ documentFile.addEventListener('change', async (e) => {
 
     const file = e.target.files[0];
     if (!['application/pdf', 'application/vnd.openxmlformats-officedocument.wordprocessingml.document', 'text/plain'].includes(file.type)) {
-        showError('Unsupported file type. Please upload PDF, DOCX, or TXT files.');
+        showError('Jenis file tidak didukung. Silakan unggah file PDF, DOCX, atau TXT.');
         return;
     }
 
-    showLoading('Uploading file...');
+    showLoading('Mengunggah file...');
 
     const formData = new FormData();
     formData.append('file', file);
@@ -93,7 +93,7 @@ documentFile.addEventListener('change', async (e) => {
             fileInfo.classList.remove('hidden');
             generateBtn.disabled = false;
         } else {
-            throw new Error(data.detail || 'Failed to process file');
+            throw new Error(data.detail || 'Gagal memproses file');
         }
     } catch (error) {
         showError(error.message);
@@ -147,7 +147,7 @@ function handleDrop(e) {
 generateBtn.addEventListener('click', async () => {
     if (!sessionId) return;
 
-    showLoading('Processing document...');
+    showLoading('Memproses dokumen...');
 
     try {
         const response = await fetch('/process', {
@@ -174,7 +174,7 @@ generateBtn.addEventListener('click', async () => {
             practiceEmpty.classList.add('hidden');
             practiceContent.classList.remove('hidden');
         } else {
-            throw new Error(data.message || 'Failed to generate questions');
+            throw new Error(data.message || 'Gagal menghasilkan soal');
         }
     } catch (error) {
         showError(error.message);
@@ -197,7 +197,7 @@ document.addEventListener('click', function(event) {
 function exportJSON() {
     if (!sessionId || questions.length === 0) return;
 
-    showLoading('Preparing JSON export...');
+    showLoading('Mempersiapkan ekspor JSON...');
 
     fetch('/export/json', {
         method: 'POST',
@@ -221,7 +221,7 @@ function exportJSON() {
         }, 0);
     })
     .catch(error => {
-        showError('Failed to export JSON: ' + error.message);
+        showError('Gagal mengekspor JSON: ' + error.message);
     })
     .finally(() => {
         hideLoading();
@@ -231,7 +231,7 @@ function exportJSON() {
 function exportCSV() {
     if (!sessionId || questions.length === 0) return;
 
-    showLoading('Preparing CSV export...');
+    showLoading('Mempersiapkan ekspor CSV...');
 
     fetch('/export/csv', {
         method: 'POST',
@@ -255,7 +255,7 @@ function exportCSV() {
         }, 0);
     })
     .catch(error => {
-        showError('Failed to export CSV: ' + error.message);
+        showError('Gagal mengekspor CSV: ' + error.message);
     })
     .finally(() => {
         hideLoading();
@@ -297,7 +297,7 @@ function setupPracticeMode() {
         displayCurrentQuestion();
     })
     .catch(error => {
-        showError('Failed to start practice mode: ' + error.message);
+        showError('Gagal memulai mode latihan: ' + error.message);
     });
 }
 
@@ -312,14 +312,14 @@ function displayCurrentQuestion() {
     // Update progress
     const progress = ((currentQuestionIndex + 1) / questions.length) * 100;
     document.getElementById('practice-progress').style.width = `${progress}%`;
-    document.getElementById('question-counter').textContent = `Question ${currentQuestionIndex + 1} of ${questions.length}`;
+    document.getElementById('question-counter').textContent = `Soal ${currentQuestionIndex + 1} dari ${questions.length}`;
 
     // Update metrics
     if (question.research_metrics) {
         document.getElementById('practice-quality').textContent = question.research_metrics.quality_index.toFixed(3);
         document.getElementById('practice-complexity').textContent = question.research_metrics.question_complexity.toFixed(3);
     }
-    document.getElementById('practice-difficulty').textContent = question.difficulty || 'Unknown';
+    document.getElementById('practice-difficulty').textContent = question.difficulty || 'Tidak Diketahui';
 
     // Render question
     let questionHTML = `
@@ -342,7 +342,7 @@ function displayCurrentQuestion() {
     questionHTML += `
         </div>
         <div class="explanation hidden" id="explanation-container">
-            <strong>Explanation:</strong> ${question.explanation}
+            <strong>Penjelasan:</strong> ${question.explanation}
         </div>
     `;
 
@@ -350,7 +350,7 @@ function displayCurrentQuestion() {
 
     // Reset submit button
     const submitBtn = document.getElementById('submit-answer');
-    submitBtn.textContent = 'Submit Answer';
+    submitBtn.textContent = 'Kirim Jawaban';
     submitBtn.onclick = null; // Remove previous handlers
     
     // Add click handlers to options
@@ -376,7 +376,7 @@ document.getElementById('submit-answer').addEventListener('click', function() {
     const selectedOption = document.querySelector('.option-card.selected');
 
     if (!selectedOption) {
-        showError('Please select an answer');
+        showError('Silakan pilih jawaban');
         return;
     }
 
@@ -385,7 +385,7 @@ document.getElementById('submit-answer').addEventListener('click', function() {
     const optionLetter = selectedOption.getAttribute('data-option');
     isProcessing = true;
 
-    showLoading('Evaluating answer...');
+    showLoading('Mengevaluasi jawaban...');
 
     fetch('/practice/submit', {
         method: 'POST',
@@ -420,9 +420,9 @@ document.getElementById('submit-answer').addEventListener('click', function() {
 
         // Update UI based on result
         if (data.is_correct) {
-            showToast('Correct! Great job!', 'success');
+            showToast('Benar! Kerja bagus!', 'success');
         } else {
-            showToast(`Incorrect. The correct answer is ${data.correct_answer}.`, 'error');
+            showToast(`Salah. Jawaban yang benar adalah ${data.correct_answer}.`, 'error');
         }
 
         // Disable further selection
@@ -433,14 +433,14 @@ document.getElementById('submit-answer').addEventListener('click', function() {
         // Update submit button for next question
         const submitBtn = document.getElementById('submit-answer');
         if (currentQuestionIndex + 1 < questions.length) {
-            submitBtn.textContent = 'Next Question';
+            submitBtn.textContent = 'Soal Berikutnya';
             submitBtn.onclick = function() {
                 currentQuestionIndex++;
                 displayCurrentQuestion();
                 isProcessing = false;
             };
         } else {
-            submitBtn.textContent = 'View Results';
+            submitBtn.textContent = 'Lihat Hasil';
             submitBtn.onclick = function() {
                 showResultsSummary();
                 isProcessing = false;
@@ -448,7 +448,7 @@ document.getElementById('submit-answer').addEventListener('click', function() {
         }
     })
     .catch(error => {
-        showError('Failed to submit answer: ' + error.message);
+        showError('Gagal mengirim jawaban: ' + error.message);
         isProcessing = false;
     })
     .finally(() => {
@@ -472,7 +472,7 @@ document.getElementById('reset-practice').addEventListener('click', () => {
         setupPracticeMode();
     })
     .catch(error => {
-        showError('Failed to reset practice: ' + error.message);
+        showError('Gagal mereset latihan: ' + error.message);
     });
 });
 
@@ -490,7 +490,7 @@ function showResultsSummary() {
                 displayPracticeResults(data);
             })
             .catch(error => {
-                console.error('Failed to get practice results:', error);
+                console.error('Gagal mendapatkan hasil latihan:', error);
                 // Fallback to session data
                 getSessionResults();
             });
@@ -508,7 +508,7 @@ function getSessionResults() {
             return response.json();
         })
         .then(data => {
-            console.log('Session data received:', data);
+            console.log('Data sesi diterima:', data);
             
             // Calculate results from available data
             let score = 0;
@@ -521,13 +521,13 @@ function getSessionResults() {
                 score = answers.filter(answer => answer.is_correct).length;
             } else {
                 // Create placeholder results based on current practice session
-                console.log('No answers data found, creating placeholder results');
+                console.log('Tidak ada data jawaban ditemukan, membuat hasil placeholder');
                 answers = questions.map((q, index) => ({
                     question: q.question,
                     selected: 'N/A',
                     correct: q.correct_answer,
                     is_correct: false,
-                    difficulty: q.difficulty || 'Unknown'
+                    difficulty: q.difficulty || 'Tidak Diketahui'
                 }));
             }
 
@@ -541,8 +541,8 @@ function getSessionResults() {
             displayPracticeResults(resultData);
         })
         .catch(error => {
-            console.error('Session fetch error:', error);
-            showError('Failed to get results. Please try again or check your connection.');
+            console.error('Error pengambilan sesi:', error);
+            showError('Gagal mendapatkan hasil. Silakan coba lagi atau periksa koneksi Anda.');
         });
 }
 
@@ -576,13 +576,13 @@ function displayPracticeResults(data) {
     feedback.className = 'result-feedback ' + feedbackClass;
 
     if (percentage >= 80) {
-        feedback.innerHTML = '<i class="fas fa-star"></i> Excellent work! You have a strong understanding of the material.';
+        feedback.innerHTML = '<i class="fas fa-star"></i> Kerja yang sangat baik! Anda memiliki pemahaman yang kuat terhadap materi.';
     } else if (percentage >= 70) {
-        feedback.innerHTML = '<i class="fas fa-thumbs-up"></i> Good job! You understand most of the concepts.';
+        feedback.innerHTML = '<i class="fas fa-thumbs-up"></i> Kerja yang baik! Anda memahami sebagian besar konsep.';
     } else if (percentage >= 60) {
-        feedback.innerHTML = '<i class="fas fa-exclamation-circle"></i> Not bad, but consider reviewing the material again.';
+        feedback.innerHTML = '<i class="fas fa-exclamation-circle"></i> Tidak buruk, tapi pertimbangkan untuk meninjau materi lagi.';
     } else {
-        feedback.innerHTML = '<i class="fas fa-exclamation-triangle"></i> You might want to study the material more thoroughly.';
+        feedback.innerHTML = '<i class="fas fa-exclamation-triangle"></i> Anda mungkin perlu mempelajari materi dengan lebih teliti.';
     }
 
     // Populate detailed results accordion
@@ -606,26 +606,26 @@ function displayPracticeResults(data) {
             
             header.innerHTML = `
                 <i class="fas ${answer.is_correct ? 'fa-check-circle' : 'fa-times-circle'}" style="color: ${answer.is_correct ? '#10b981' : '#ef4444'}"></i>
-                <span>Q${index + 1}: ${questionPreview}</span>
-                ${!answer.is_correct ? `<span class="incorrect-badge">Your: ${answer.selected || 'N/A'}, Correct: ${answer.correct || question.correct_answer}</span>` : ''}
+                <span>S${index + 1}: ${questionPreview}</span>
+                ${!answer.is_correct ? `<span class="incorrect-badge">Anda: ${answer.selected || 'N/A'}, Benar: ${answer.correct || question.correct_answer}</span>` : ''}
             `;
 
             const content = document.createElement('div');
             content.className = 'accordion-content';
             
             const displayQuestion = answer.question || question.question;
-            const displayExplanation = question.explanation || 'No explanation available';
+            const displayExplanation = question.explanation || 'Tidak ada penjelasan tersedia';
             
             content.innerHTML = `
                 <div style="padding: 15px;">
-                    <p><strong>Question:</strong> ${displayQuestion}</p>
-                    <p><strong>Your Answer:</strong> ${answer.selected || 'Not answered'}</p>
-                    <p><strong>Correct Answer:</strong> ${answer.correct || question.correct_answer}</p>
-                    <p><strong>Explanation:</strong> ${displayExplanation}</p>
+                    <p><strong>Soal:</strong> ${displayQuestion}</p>
+                    <p><strong>Jawaban Anda:</strong> ${answer.selected || 'Tidak dijawab'}</p>
+                    <p><strong>Jawaban Benar:</strong> ${answer.correct || question.correct_answer}</p>
+                    <p><strong>Penjelasan:</strong> ${displayExplanation}</p>
                     <div class="metric-badges" style="margin-top: 15px;">
-                        <span class="metric-badge"><i class="fas fa-star"></i> Quality: ${question.research_metrics ? question.research_metrics.quality_index.toFixed(3) : 'N/A'}</span>
-                        <span class="metric-badge"><i class="fas fa-cube"></i> Complexity: ${question.research_metrics ? question.research_metrics.question_complexity.toFixed(3) : 'N/A'}</span>
-                        <span class="metric-badge"><i class="fas fa-bolt"></i> Difficulty: ${question.difficulty || 'Unknown'}</span>
+                        <span class="metric-badge"><i class="fas fa-star"></i> Kualitas: ${question.research_metrics ? question.research_metrics.quality_index.toFixed(3) : 'N/A'}</span>
+                        <span class="metric-badge"><i class="fas fa-cube"></i> Kompleksitas: ${question.research_metrics ? question.research_metrics.question_complexity.toFixed(3) : 'N/A'}</span>
+                        <span class="metric-badge"><i class="fas fa-bolt"></i> Kesulitan: ${question.difficulty || 'Tidak Diketahui'}</span>
                     </div>
                 </div>
             `;
@@ -654,7 +654,7 @@ function displayPracticeResults(data) {
         accordion.innerHTML = `
             <div style="padding: 20px; text-align: center; color: #6c757d;">
                 <i class="fas fa-info-circle"></i>
-                <p>No detailed answer data available for this practice session.</p>
+                <p>Tidak ada data jawaban detail tersedia untuk sesi latihan ini.</p>
             </div>
         `;
     }
@@ -743,7 +743,7 @@ function renderQuestions() {
         questionsContainer.innerHTML = `
             <div class="empty-state">
                 <i class="fas fa-question"></i>
-                <p>No questions generated yet. Upload a document first!</p>
+                <p>Belum ada soal yang dihasilkan. Unggah dokumen terlebih dahulu!</p>
             </div>
         `;
         return;
@@ -758,7 +758,7 @@ function renderQuestions() {
         }
     });
 
-    let statsHTML = `<p><strong>Summary: ${questions.length} questions generated</strong></p>
+    let statsHTML = `<p><strong>Ringkasan: ${questions.length} soal telah dihasilkan</strong></p>
                      <div class="grid" style="margin-bottom: 15px;">`;
 
     Object.entries(difficultyStats).forEach(([diff, count], index) => {
@@ -800,17 +800,17 @@ function renderQuestions() {
         questionHTML += `
                 </ul>
                 <div class="explanation">
-                    <strong>Correct Answer:</strong> ${question.correct_answer}<br>
-                    <strong>Explanation:</strong> ${question.explanation}
+                    <strong>Jawaban Benar:</strong> ${question.correct_answer}<br>
+                    <strong>Penjelasan:</strong> ${question.explanation}
                 </div>
         `;
 
         if (question.research_metrics) {
             questionHTML += `
                 <div class="metrics-grid">
-                    <div class="metric-item"><strong>Quality:</strong> ${question.research_metrics.quality_index.toFixed(3)}</div>
-                    <div class="metric-item"><strong>Complexity:</strong> ${question.research_metrics.question_complexity.toFixed(3)}</div>
-                    <div class="metric-item"><strong>Similarity:</strong> ${question.research_metrics.semantic_similarity.toFixed(3)}</div>
+                    <div class="metric-item"><strong>Kualitas:</strong> ${question.research_metrics.quality_index.toFixed(3)}</div>
+                    <div class="metric-item"><strong>Kompleksitas:</strong> ${question.research_metrics.question_complexity.toFixed(3)}</div>
+                    <div class="metric-item"><strong>Kesamaan:</strong> ${question.research_metrics.semantic_similarity.toFixed(3)}</div>
                 </div>
             `;
         }
@@ -828,13 +828,13 @@ function renderQuestions() {
     exportButtons.style = "margin-top: 20px; gap: 15px;";
     exportButtons.innerHTML = `
         <button class="primary-btn export-json">
-            <i class="fas fa-download"></i> Export as JSON
+            <i class="fas fa-download"></i> Ekspor sebagai JSON
         </button>
         <button class="primary-btn export-csv">
-            <i class="fas fa-download"></i> Export Research Data
+            <i class="fas fa-download"></i> Ekspor Data Riset
         </button>
         <button class="primary-btn practice-mode">
-            <i class="fas fa-chalkboard-teacher"></i> Practice Mode
+            <i class="fas fa-chalkboard-teacher"></i> Mode Latihan
         </button>
     `;
     questionsContainer.appendChild(exportButtons);
@@ -861,12 +861,12 @@ function renderRadarChart() {
     if (!evaluationMetrics) return;
 
     const metrics = [
-        'Semantic Similarity',
-        'Question Complexity',
-        'Answer Coherence',
-        'Content Coverage',
-        'Readability',
-        'Overall Quality'
+        'Kesamaan Semantik',
+        'Kompleksitas Soal',
+        'Koherensi Jawaban',
+        'Cakupan Konten',
+        'Keterbacaan',
+        'Kualitas Keseluruhan'
     ];
 
     const values = [
@@ -883,7 +883,7 @@ function renderRadarChart() {
         r: [...values, values[0]],
         theta: [...metrics, metrics[0]],
         fill: 'toself',
-        name: 'System Performance',
+        name: 'Performa Sistem',
         line: {
             color: 'rgb(0,100,200)'
         }
@@ -897,7 +897,7 @@ function renderRadarChart() {
             }
         },
         showlegend: true,
-        title: 'System Performance Radar Chart (%)',
+        title: 'Grafik Radar Performa Sistem (%)',
         margin: { t: 50, b: 50, l: 50, r: 50 }
     };
 
@@ -927,7 +927,7 @@ function renderTrendChart() {
             y: qualityScores,
             type: 'scatter',
             mode: 'lines+markers',
-            name: 'Quality Score',
+            name: 'Skor Kualitas',
             line: {
                 color: 'lightblue',
                 width: 2
@@ -941,7 +941,7 @@ function renderTrendChart() {
             y: movingAverage,
             type: 'scatter',
             mode: 'lines',
-            name: 'Moving Average',
+            name: 'Rata-rata Bergerak',
             line: {
                 color: 'red',
                 width: 3,
@@ -951,12 +951,12 @@ function renderTrendChart() {
     ];
 
     const layout = {
-        title: 'Question Quality Trend Analysis',
+        title: 'Analisis Tren Kualitas Soal',
         xaxis: {
-            title: 'Question Number'
+            title: 'Nomor Soal'
         },
         yaxis: {
-            title: 'Quality Index',
+            title: 'Indeks Kualitas',
             range: [0, 1]
         },
         hovermode: 'x',
@@ -971,12 +971,12 @@ function renderDistributionChart() {
 
     const rawMetrics = evaluationMetrics.raw_metrics;
     const metricsData = [
-        { name: 'Semantic Similarity', data: rawMetrics.semantic_similarities || [] },
-        { name: 'Question Complexity', data: rawMetrics.question_complexities || [] },
-        { name: 'Answer Coherence', data: rawMetrics.answer_coherences || [] },
-        { name: 'Content Coverage', data: rawMetrics.content_coverages || [] },
-        { name: 'Readability', data: rawMetrics.readability_scores || [] },
-        { name: 'Quality Index', data: rawMetrics.quality_indices || [] }
+        { name: 'Kesamaan Semantik', data: rawMetrics.semantic_similarities || [] },
+        { name: 'Kompleksitas Soal', data: rawMetrics.question_complexities || [] },
+        { name: 'Koherensi Jawaban', data: rawMetrics.answer_coherences || [] },
+        { name: 'Cakupan Konten', data: rawMetrics.content_coverages || [] },
+        { name: 'Keterbacaan', data: rawMetrics.readability_scores || [] },
+        { name: 'Indeks Kualitas', data: rawMetrics.quality_indices || [] }
     ];
 
     const traces = metricsData.map((metric, index) => {
@@ -992,7 +992,7 @@ function renderDistributionChart() {
     });
 
     const layout = {
-        title: 'Quality Metrics Distribution Analysis',
+        title: 'Analisis Distribusi Metrik Kualitas',
         height: 500,
         showlegend: true,
         margin: { t: 50, b: 50, l: 50, r: 50 },
@@ -1011,11 +1011,11 @@ function renderCorrelationChart() {
 
     const rawMetrics = evaluationMetrics.raw_metrics;
     const metricNames = [
-        'Semantic Sim.',
-        'Complexity',
-        'Coherence',
-        'Coverage',
-        'Readability'
+        'Kesamaan Semantik',
+        'Kompleksitas',
+        'Koherensi',
+        'Cakupan',
+        'Keterbacaan'
     ];
 
     const metricKeys = [
@@ -1072,7 +1072,7 @@ function renderCorrelationChart() {
     };
 
     const layout = {
-        title: 'Metric Correlation Matrix',
+        title: 'Matriks Korelasi Metrik',
         width: 500,
         height: 450,
         margin: { t: 50, b: 50, l: 50, r: 50 }
@@ -1094,14 +1094,14 @@ function renderMetricsTable() {
         const row = document.createElement('tr');
 
         row.innerHTML = `
-            <td>Q${i + 1}</td>
+            <td>S${i + 1}</td>
             <td>${rm.semantic_similarity.toFixed(3)}</td>
             <td>${rm.question_complexity.toFixed(3)}</td>
             <td>${rm.answer_coherence.toFixed(3)}</td>
             <td>${rm.content_coverage.toFixed(3)}</td>
             <td>${rm.readability.toFixed(3)}</td>
             <td>${rm.quality_index.toFixed(3)}</td>
-            <td>${q.difficulty || 'Unknown'}</td>
+            <td>${q.difficulty || 'Tidak Diketahui'}</td>
         `;
 
         tableBody.appendChild(row);
